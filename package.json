@@ -1,0 +1,14 @@
+{
+  "name": "blocker-radar",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test test/core.test.mjs" },
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/bridge": "latest",
+    "@forge/react": "latest",
+    "@forge/resolver": "latest",
+    "react": "^18.3.1"
+  }
+}

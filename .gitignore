@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.log
+f.ps1
+forge-out.log
+login.ps1
+reg.ps1
+site.ps1

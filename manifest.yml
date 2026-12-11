@@ -1,0 +1,132 @@
+modules:
+  rovo:agent:
+    - key: blocker-radar-agent
+      name: Blocker Radar
+      description: Finds stuck, blocked and overdue Jira work, explains why it is at
+        risk, and drafts unblock nudges.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - What is stuck in this project right now?
+        - Which single issue should we unblock first?
+        - Why is this issue at risk?
+        - Draft a nudge for the owner of the worst blocker
+      actions:
+        - scan-project-risk
+        - find-blocker-chains
+        - explain-issue-risk
+        - post-unblock-nudge
+  rovo:mcp:
+    - key: blocker-radar-mcp
+      name: Blocker Radar MCP
+      tools:
+        - scan-project-risk
+        - find-blocker-chains
+        - explain-issue-risk
+  action:
+    - key: scan-project-risk
+      name: Scan project risk
+      function: scan-project-risk-fn
+      actionVerb: GET
+      description: >
+        Scores open issues in a Jira project for delivery risk (stale, blocked,
+        blocking others, priority, overdue, unassigned) with reasons. Use when
+        asked what is stuck, at risk or slipping.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key such as SCRUM. Leave empty to use the current
+            project.
+        staleDays:
+          title: Stale after days
+          type: integer
+          required: false
+          description: Days without an update before an issue counts as stale. Default 5.
+        limit:
+          title: Max results
+          type: integer
+          required: false
+          description: How many top risks to return, 1 to 25. Default 10.
+    - key: find-blocker-chains
+      name: Find blocker chains
+      function: find-blocker-chains-fn
+      actionVerb: GET
+      description: >
+        Follows "blocks" links across a Jira project and returns the root
+        blockers ranked by how many open issues each one holds up, directly or
+        through a chain. Use when the user asks what to unblock first, where the
+        bottleneck is, or what depends on what.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key such as SCRUM. Leave empty to use the current
+            project.
+    - key: explain-issue-risk
+      name: Explain issue risk
+      function: explain-issue-risk-fn
+      actionVerb: GET
+      description: >
+        Explains why one Jira issue is at risk: its risk score with each
+        contributing reason and the full chain of open issues blocking it. Use
+        when the user asks about a specific issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SCRUM-12. Leave empty to use the current
+            issue.
+    - key: post-unblock-nudge
+      name: Post unblock nudge
+      function: post-unblock-nudge-fn
+      actionVerb: CREATE
+      description: >
+        Posts a short, polite comment on a Jira issue asking the owner for an
+        update or for help to unblock it. Only use after the user has seen and
+        approved the exact message text.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key to comment on, such as SCRUM-12.
+        message:
+          title: Message
+          type: string
+          required: true
+          description: The comment text the user approved.
+  jira:projectPage:
+    - key: blocker-radar-page
+      resource: main
+      resolver:
+        function: radar-resolver
+      render: native
+      title: Blocker Radar
+  function:
+    - key: scan-project-risk-fn
+      handler: index.scanProjectRisk
+    - key: find-blocker-chains-fn
+      handler: index.findBlockerChains
+    - key: explain-issue-risk-fn
+      handler: index.explainIssueRisk
+    - key: post-unblock-nudge-fn
+      handler: index.postUnblockNudge
+    - key: radar-resolver
+      handler: index.radarResolver
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/b00ddf39-7907-4c82-9cd7-a1012ae9569f
