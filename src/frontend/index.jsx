@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text, Select, xcss,
+  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const APPEARANCE = { critical: 'removed', high: 'moved', watch: 'inprogress', ok: 'success' };
 const card = xcss({ padding: 'space.200', borderRadius: 'border.radius', backgroundColor: 'elevation.surface.sunken' });
 
-const STALE_OPTIONS = [3, 5, 7, 14].map((d) => ({ label: `Stale: ${d}d`, value: d }));
+const STALE_OPTIONS = [3, 5, 7, 14].map((d) => ({ label: `${d}d`, value: d }));
 
 function Stat({ label, value, appearance }) {
   return (
@@ -65,13 +65,13 @@ function App() {
           <Heading as="h3">{data.headline}</Heading>
           <Text>{`Scanned ${data.scanned} open issue(s) in ${data.projectKey}. Scores add up concrete signals, shown in the Why column.`}</Text>
         </Stack>
-        <Inline space="space.100" alignBlock="center">
-          <Select
-            spacing="compact"
-            options={STALE_OPTIONS}
-            value={STALE_OPTIONS.find((o) => o.value === staleDays)}
-            onChange={(o) => setStaleDays(o.value)}
-          />
+        <Inline space="space.050" alignBlock="center">
+          <Text>Stale after</Text>
+          {STALE_OPTIONS.map((o) => (
+            <Button key={o.value} appearance={o.value === staleDays ? 'primary' : 'subtle'} onClick={() => setStaleDays(o.value)}>
+              {o.label}
+            </Button>
+          ))}
           <Button onClick={() => load(staleDays)} isDisabled={loading}>{loading ? 'Scanning' : 'Rescan'}</Button>
         </Inline>
       </Inline>
