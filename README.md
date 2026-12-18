@@ -27,6 +27,8 @@ Blocker Radar is an Atlassian Forge app for Jira. It scores every open issue for
 | `explain-issue-risk` | GET | One issue's score, reasons and full blocker chain |
 | `post-unblock-nudge` | CREATE | Post an approved comment (agent only, not exposed over MCP) |
 
+**Judging or just curious?** [JUDGES.md](JUDGES.md) is a five minute test with the exact numbers you should see.
+
 ## Install and run
 
 Requirements: Node.js 22.23+ or 24.22+, the Forge CLI, and an Atlassian site with Jira (Rovo enabled for the agent).

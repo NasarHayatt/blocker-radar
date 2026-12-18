@@ -66,3 +66,25 @@ test('summary headline names the bottleneck', () => {
   const s = summarize(rankIssues(all, { now: NOW }), rootBlockers(all));
   assert.match(s.headline, /Biggest bottleneck: P-1 holds up 3 issue/);
 });
+
+test('the numbers promised in JUDGES.md', () => {
+  const todo = (key, f) => issue(key, { status: st('new', 'To Do'), ...f });
+  const me = { displayName: 'You' };
+  const build = (firstDone) => {
+    const cat = firstDone ? 'done' : 'new';
+    return [
+      todo('T-1', { status: st(cat), priority: { name: 'High' }, assignee: null, issuelinks: [blocks(null, ref('T-2', 'new'))] }),
+      todo('T-2', { assignee: me, issuelinks: [blocks(ref('T-1', cat), null), blocks(null, ref('T-3', 'new'))] }),
+      todo('T-3', { assignee: me, issuelinks: [blocks(ref('T-2', 'new'), null)] }),
+    ];
+  };
+  const run = (list) => {
+    const ranked = rankIssues(list, { now: NOW });
+    return { ranked, headline: summarize(ranked, rootBlockers(list)).headline };
+  };
+  const before = run(build(false));
+  assert.equal(before.headline, '0 critical, 1 high, 2 watch. Biggest bottleneck: T-1 holds up 2 issue(s).');
+  assert.deepEqual(before.ranked.map((r) => [r.key, r.score]), [['T-2', 38], ['T-1', 30], ['T-3', 28]]);
+  const after = run(build(true));
+  assert.equal(after.headline, '0 critical, 0 high, 1 watch. Biggest bottleneck: T-2 holds up 1 issue(s).');
+});
